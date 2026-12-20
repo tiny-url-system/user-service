@@ -1,0 +1,201 @@
+openapi: 3.0.3
+info:
+  title: Tiny URL User Service API
+  description: User signup, profiles, GDPR requests, and dashboard link summaries.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: User
+    description: User signup and profile operations
+  - name: Gdpr
+    description: User data export and erasure requests
+  - name: Dashboard
+    description: User dashboard data
+paths:
+  /api/users:
+    post:
+      tags:
+        - User
+      operationId: signupUser
+      summary: Sign up a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+      responses:
+        '201':
+          description: Sample user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+  /api/users/{userId}:
+    get:
+      tags:
+        - User
+      operationId: getUserProfile
+      summary: Get a user profile
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Sample user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+  /api/users/{userId}/gdpr/export-requests:
+    post:
+      tags:
+        - Gdpr
+      operationId: requestDataExport
+      summary: Submit a GDPR data export request
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '202':
+          description: Sample accepted request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GdprRequestResponse'
+  /api/users/{userId}/gdpr/erasure-requests:
+    post:
+      tags:
+        - Gdpr
+      operationId: requestErasure
+      summary: Submit a GDPR account erasure request
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '202':
+          description: Sample accepted request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GdprRequestResponse'
+  /api/users/{userId}/dashboard/links:
+    get:
+      tags:
+        - Dashboard
+      operationId: getDashboardLinks
+      summary: Get links for a user's dashboard
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Sample dashboard link list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+components:
+  parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      description: User identifier
+      schema:
+        type: string
+  schemas:
+    SignupRequest:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          example: Alex Example
+        email:
+          type: string
+          format: email
+          example: alex@example.com
+    UserProfile:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - createdAt
+      properties:
+        id:
+          type: string
+          example: user-123
+        name:
+          type: string
+          example: Alex Example
+        email:
+          type: string
+          format: email
+          example: alex@example.com
+        createdAt:
+          type: string
+          format: date-time
+          example: '2025-01-01T10:00:00Z'
+    GdprRequestResponse:
+      type: object
+      required:
+        - requestId
+        - userId
+        - requestType
+        - status
+        - message
+      properties:
+        requestId:
+          type: string
+          example: gdpr-request-123
+        userId:
+          type: string
+          example: user-123
+        requestType:
+          type: string
+          enum:
+            - DATA_EXPORT
+            - ERASURE
+        status:
+          type: string
+          example: accepted
+        message:
+          type: string
+          example: Sample response only; no request was processed.
+    LinkSummary:
+      type: object
+      required:
+        - id
+        - shortUrl
+        - originalUrl
+        - clicks
+      properties:
+        id:
+          type: string
+          example: link-101
+        shortUrl:
+          type: string
+          format: uri
+          example: https://tiny.example/a1b2
+        originalUrl:
+          type: string
+          format: uri
+          example: https://example.com/articles/system-design
+        clicks:
+          type: integer
+          format: int64
+          example: 42
+    DashboardResponse:
+      type: object
+      required:
+        - userId
+        - links
+      properties:
+        userId:
+          type: string
+          example: user-123
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinkSummary'
